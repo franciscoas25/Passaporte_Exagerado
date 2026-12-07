@@ -16,8 +16,12 @@ def form_dentro_lojas(request: Request):
 def submit_dentro_lojas(
     request: Request,
     id_public: str = Form(...),
-    melhor_dia: str = Form(...),
-    forma_pagamento: str = Form(...)
+    forma_pagamento: str = Form(...),
+    como_veio: str = Form(...),
+    quanto_tempo: str = Form(...),
+    qual_renda: str = Form(...),
+    quanto_pretende_gastar: str = Form(...),
+    com_quem_veio: str = Form(...)
 ):
     visitante = db.buscar_por_id_public(id_public.strip().upper())
 
@@ -29,8 +33,12 @@ def submit_dentro_lojas(
 
     resultado = db.registrar_dentro_lojas(
         visitante_id=visitante["id"],
-        melhor_dia=melhor_dia,
-        forma_pagamento=forma_pagamento
+        forma_pagamento=forma_pagamento,
+        como_veio=como_veio,
+        quanto_tempo=quanto_tempo,
+        qual_renda=qual_renda,
+        quanto_pretende_gastar=quanto_pretende_gastar,
+        com_quem_veio=com_quem_veio
     )
 
     if resultado == "ok":

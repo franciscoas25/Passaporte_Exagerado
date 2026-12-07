@@ -18,6 +18,9 @@ def submit_vip_lounge(
     id_public: str = Form(...),
     oque_trouxe: str = Form(...),
     quantas_sacolas: str = Form(...),
+    quem_eh_voce: str = Form(...),
+    qual_foco: str = Form(...),
+    regiao: str = Form(...)
 ):
     visitante = db.buscar_por_id_public(id_public.strip().upper())
 
@@ -31,6 +34,9 @@ def submit_vip_lounge(
         visitante_id=visitante["id"],
         oque_trouxe=oque_trouxe,
         quantas_sacolas=quantas_sacolas,
+        quem_eh_voce=quem_eh_voce,
+        qual_foco=qual_foco,
+        regiao=regiao
     )
 
     if resultado == "ok":

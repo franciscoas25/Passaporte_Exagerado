@@ -3,6 +3,26 @@
 {% block title %}Resultado{% endblock %}
 
 {% block content %}
+
+<!-- <div class="mb-4">
+    <p class="text-center fw-bold mb-2">
+        Progresso da Pesquisa: {{ total_pesquisas }}/4 concluídos
+    </p>
+
+    <div class="progress" role="progressbar"
+         aria-label="Progresso da Pesquisa"
+         aria-valuenow="{{ total_pesquisas }}"
+         aria-valuemin="0"
+         aria-valuemax="4"
+         style="height: 22px;">
+
+        <div class="progress-bar bg-success progress-bar-striped"
+             style="width: {{ (total_pesquisas / 4 * 100) | round }}%">
+            {{ (total_pesquisas / 4 * 100) | round }}%
+        </div>
+    </div>
+</div> -->
+
 {% if sucesso %}
 <div class="text-center">
     <h4 class="mb-3">🎉 Show!</h4>

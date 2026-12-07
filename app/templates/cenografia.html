@@ -26,6 +26,43 @@
         <label class="form-label">Qual marca te deixa louco no rolê?</label>
         <input type="text" class="form-control" name="qual_marca_deixou_louco" placeholder="Escreva a marca aqui..." required>
     </div>
+
+    <div class="mb-3">
+        <label class="form-label">Qual é a sua vibe de época/geração?</label>
+        <select class="form-select" name="faixa_etaria" required>
+            <option value="" disabled selected>Escolhe uma opção</option>
+            <option value="geracao_z">(Até 24 anos) Geração Z: Se não tá no TikTok/Reels, nem fiquei sabendo.</option>
+            <option value="millennial">(25 a 40 anos) Millennial Cansado: Já venho de dipirona na bolsa e joelho estalando.</option>
+            <option value="experiente_chique">(41 a 55 anos) Experiente & Chique: Sei o valor do meu dinheiro e não aceito menos que o melhor.</option>
+            <option value="exagerado_classico">(56+ anos) Exagerado Clássico: Aposentadoria é pra gastar com estilo! (56+ anos)</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Ficou sabendo do rolê por onde?</label>
+        <select class="form-select" name="ficou_sabendo_onde" required>
+            <option value="" disabled selected>Escolhe uma opção</option>
+            <option value="redes_sociais_evento">Pelas Redes Sociais do evento, sou cronicamente online</option>
+            <option value="pelo_whatsapp">Pelo WhatsApp</option>
+            <option value="familia_amigos">Família e amigos</option>
+            <option value="ativacoes">Por meio das ativações</option>
+            <option value="influenciadores">Influenciadores digitais</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Qual o melhor dia pra curtir?</label>
+        <select class="form-select" name="melhor_dia" required>
+            <option value="" disabled selected>Escolhe uma opção</option>
+            <option value="quarta_feira">Terça-feira</option>
+            <option value="quarta_feira">Quarta-feira</option>
+            <option value="quinta_feira">Quinta-feira</option>
+            <option value="sexta_feira">Sexta-feira</option>
+            <option value="sabado">Sábado</option>
+            <option value="domingo">Domingo</option>
+        </select>
+    </div>
+
     <button type="submit" class="btn btn-primary w-100">Confirmar</button>
 </form>
 <p class="text-center text-muted small mt-3">

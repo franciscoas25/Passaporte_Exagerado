@@ -160,11 +160,11 @@ class DatabaseManager:
             logger.error(f"Erro ao registrar Entrada Juquita: {e}")
             return "erro"
 
-    def registrar_vip_lounge(self, visitante_id: int, oque_trouxe: str, quantas_sacolas: str) -> str:
+    def registrar_vip_lounge(self, visitante_id: int, oque_trouxe: str, quantas_sacolas: str, quem_eh_voce: str, qual_foco: str, regiao: str) -> str:
             """Retorna 'ok', 'duplicado' ou 'erro'."""
             query = text("""
-                INSERT INTO interacoes_lounge_vip (visitante_id, oque_trouxe, quantas_sacolas)
-                VALUES (:visitante_id, :oque_trouxe, :quantas_sacolas)
+                INSERT INTO interacoes_lounge_vip (visitante_id, oque_trouxe, quantas_sacolas, quem_eh_voce, qual_foco, regiao)
+                VALUES (:visitante_id, :oque_trouxe, :quantas_sacolas, :quem_eh_voce, :qual_foco, :regiao)
             """)
             try:
                 with self.engine.begin() as conn:
@@ -172,6 +172,9 @@ class DatabaseManager:
                         "visitante_id": visitante_id,
                         "oque_trouxe": oque_trouxe,
                         "quantas_sacolas": quantas_sacolas,
+                        "quem_eh_voce": quem_eh_voce,
+                        "qual_foco": qual_foco,
+                        "regiao": regiao,
                     })
                     self._somar_pontos(conn, visitante_id, PONTOS_POR_FORMULARIO)
                 logger.info(f"Vip Lounge registrado para visitante {visitante_id}.")
@@ -367,18 +370,21 @@ class DatabaseManager:
                     logger.error(f"Erro ao registrar Estacionamento: {e}")
                     return "erro"
 
-    def registrar_cenografia(self, visitante_id: int, oque_mais_garimpou: str, qual_marca_deixou_louco: str) -> str:
+    def registrar_cenografia(self, visitante_id: int, oque_mais_garimpou: str, qual_marca_deixou_louco: str, faixa_etaria: str, ficou_sabendo_onde: str, melhor_dia: str) -> str:
                     """Retorna 'ok', 'duplicado' ou 'erro'."""
                     query = text("""
-                        INSERT INTO interacoes_cenografia (visitante_id, oque_mais_garimpou, qual_marca_deixou_louco)
-                        VALUES (:visitante_id, :oque_mais_garimpou, :qual_marca_deixou_louco)
+                        INSERT INTO interacoes_cenografia (visitante_id, oque_mais_garimpou, qual_marca_deixou_louco, faixa_etaria, ficou_sabendo_onde, melhor_dia)
+                        VALUES (:visitante_id, :oque_mais_garimpou, :qual_marca_deixou_louco, :faixa_etaria, :ficou_sabendo_onde, :melhor_dia)
                     """)
                     try:
                         with self.engine.begin() as conn:
                             conn.execute(query, {
                                 "visitante_id": visitante_id,
                                 "oque_mais_garimpou": oque_mais_garimpou,
-                                "qual_marca_deixou_louco": qual_marca_deixou_louco
+                                "qual_marca_deixou_louco": qual_marca_deixou_louco,
+                                "faixa_etaria": faixa_etaria,
+                                "ficou_sabendo_onde": ficou_sabendo_onde,
+                                "melhor_dia": melhor_dia
                             })
                             self._somar_pontos(conn, visitante_id, PONTOS_POR_FORMULARIO)
                         logger.info(f"Cenografia registrada para visitante {visitante_id}.")
@@ -414,18 +420,22 @@ class DatabaseManager:
                 logger.error(f"Erro ao registrar Saída Juquita: {e}")
                 return "erro"
 
-    def registrar_dentro_lojas(self, visitante_id: int, melhor_dia: str, forma_pagamento: str) -> str:
+    def registrar_dentro_lojas(self, visitante_id: int, forma_pagamento: str, como_veio: str, quanto_tempo: str, qual_renda: str, quanto_pretende_gastar: str, com_quem_veio: str) -> str:
                 """Retorna 'ok', 'duplicado' ou 'erro'."""
                 query = text("""
-                    INSERT INTO interacoes_dentro_lojas (visitante_id, melhor_dia, forma_pagamento)
-                    VALUES (:visitante_id, :melhor_dia, :forma_pagamento)
+                    INSERT INTO interacoes_dentro_lojas (visitante_id, forma_pagamento, como_veio, quanto_tempo, qual_renda, quanto_pretende_gastar, com_quem_veio)
+                    VALUES (:visitante_id, :forma_pagamento, :como_veio, :quanto_tempo, :qual_renda, :quanto_pretende_gastar, :com_quem_veio)
                 """)
                 try:
                     with self.engine.begin() as conn:
                         conn.execute(query, {
                             "visitante_id": visitante_id,
-                            "melhor_dia": melhor_dia,
-                            "forma_pagamento": forma_pagamento
+                            "forma_pagamento": forma_pagamento,
+                            "como_veio": como_veio,
+                            "quanto_tempo": quanto_tempo,
+                            "qual_renda": qual_renda,
+                            "quanto_pretende_gastar": quanto_pretende_gastar,
+                            "com_quem_veio": com_quem_veio
                         })
                         self._somar_pontos(conn, visitante_id, PONTOS_POR_FORMULARIO)
                     logger.info(f"Lojas registrado para visitante {visitante_id}.")
@@ -467,27 +477,21 @@ class DatabaseManager:
         query = text("""
             SELECT
                 EXISTS(SELECT 1 FROM interacoes_lounge_vip WHERE visitante_id = :id) AS lounge_vip,
-                EXISTS(SELECT 1 FROM interacoes_entrada_juquita WHERE visitante_id = :id) AS entrada_juquita,
-                EXISTS(SELECT 1 FROM interacoes_acao_guerrilha WHERE visitante_id = :id) AS acao_guerrilha,
-                EXISTS(SELECT 1 FROM interacoes_boas_vindas WHERE visitante_id = :id) AS boas_vindas,
                 EXISTS(SELECT 1 FROM interacoes_cenografia WHERE visitante_id = :id) AS cenografia,
                 EXISTS(SELECT 1 FROM interacoes_dentro_lojas WHERE visitante_id = :id) AS dentro_lojas,
-                EXISTS(SELECT 1 FROM interacoes_estacionamento WHERE visitante_id = :id) AS estacionamento,
-                EXISTS(SELECT 1 FROM interacoes_saida_juquita WHERE visitante_id = :id) AS saida_juquita,
-                EXISTS(SELECT 1 FROM interacoes_saida_nps WHERE visitante_id = :id) AS saida_nps,
-                EXISTS(SELECT 1 FROM interacoes_tudao WHERE visitante_id = :id) AS tudao
+                EXISTS(SELECT 1 FROM interacoes_saida_nps WHERE visitante_id = :id) AS saida_nps                
         """)
         with self.engine.connect() as conn:
             resultado = conn.execute(query, {"id": visitante_id}).mappings().fetchone()
         return {
             "TOTEM 2": resultado["lounge_vip"],
-            "TOTEM 3": resultado["boas_vindas"],
-            "TOTEM 4": resultado["cenografia"],
-            "TOTEM 5 (Frente)": resultado["entrada_juquita"],
-            "TOTEM 5 (Verso)": resultado["dentro_lojas"],
-            "TOTEM 6": resultado["estacionamento"],
-            "TOTEM 7": resultado["saida_juquita"],
-            "TOTEM 8": resultado["saida_nps"]            
+            "TOTEM 3": resultado["cenografia"],
+            "TOTEM 4": resultado["dentro_lojas"],
+            "TOTEM 5": resultado["saida_nps"]
+            #"TOTEM 5 (Verso)": resultado["dentro_lojas"],
+            #"TOTEM 6": resultado["estacionamento"],
+            #"TOTEM 7": resultado["saida_juquita"],
+            #"TOTEM 8": resultado["saida_nps"]            
             #"Acao Guerrilha": resultado["acao_guerrilha"],
             #"Tudao": resultado["tudao"],
         }
@@ -513,12 +517,9 @@ class DatabaseManager:
             query = text("""
                 SELECT
                     EXISTS(SELECT 1 FROM interacoes_lounge_vip WHERE visitante_id = :id) AS lounge_vip,
-                    EXISTS(SELECT 1 FROM interacoes_entrada_juquita WHERE visitante_id = :id) AS entrada_juquita,
-                    EXISTS(SELECT 1 FROM interacoes_boas_vindas WHERE visitante_id = :id) AS boas_vindas,
                     EXISTS(SELECT 1 FROM interacoes_cenografia WHERE visitante_id = :id) AS cenografia,
                     EXISTS(SELECT 1 FROM interacoes_dentro_lojas WHERE visitante_id = :id) AS dentro_lojas,
-                    EXISTS(SELECT 1 FROM interacoes_estacionamento WHERE visitante_id = :id) AS estacionamento,
-                    EXISTS(SELECT 1 FROM interacoes_saida_juquita WHERE visitante_id = :id) AS saida_juquita
+                    EXISTS(SELECT 1 FROM interacoes_saida_nps WHERE visitante_id = :id) AS saida_nps
             """)
             with self.engine.connect() as conn:
                 resultado = conn.execute(query, {"id": visitante_id}).mappings().fetchone()

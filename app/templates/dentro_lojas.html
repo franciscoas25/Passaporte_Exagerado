@@ -13,19 +13,6 @@
     </div>
 
     <div class="mb-3">
-        <label class="form-label">Qual o melhor dia pra curtir?</label>
-        <select class="form-select" name="melhor_dia" required>
-            <option value="" disabled selected>Escolhe uma opção</option>
-            <option value="quarta_feira">Terça-feira</option>
-            <option value="quarta_feira">Quarta-feira</option>
-            <option value="quinta_feira">Quinta-feira</option>
-            <option value="sexta_feira">Sexta-feira</option>
-            <option value="sabado">Sábado</option>
-            <option value="domingo">Domingo</option>
-        </select>
-    </div>
-
-    <div class="mb-3">
         <label class="form-label">Como tá pagando as compritas?</label>
         <select class="form-select" name="forma_pagamento" required>
             <option value="" disabled selected>Escolhe uma opção</option>
@@ -35,6 +22,61 @@
             <option value="dinheiro">Dinheiro</option>
         </select>
     </div>
+
+    <div class="mb-3">
+        <label class="form-label">Como você veio pro Exagerado?</label>
+        <select class="form-select" name="como_veio" required>
+            <option value="" disabled selected>Escolhe uma opção</option>
+            <option value="carro_proprio">Carro próprio / Estacionamento</option>
+            <option value="app_mobilidade">Uber / App de Mobilidade</option>
+            <option value="transporte_publico">Transporte Público (Ônibus)</option>
+            <option value="pe_bike_patinete">A pé / Bike / Patinete</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Quanto tempo levou no corre até chegar?</label>
+        <select class="form-select" name="quanto_tempo" required>
+            <option value="" disabled selected>Escolhe uma opção</option>
+            <option value="menos_trinta_minutos">Menos de 30 min (vizinho do Pavilhão)</option>
+            <option value="trinta_a_uma_hora">30 min a 1 hora</option>
+            <option value="mais_de_uma_hora">Mais de 1 hora (respeita meu corre!)</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">E o money? Qual sua renda?</label>
+        <select class="form-select" name="qual_renda" required>
+            <option value="" disabled selected>Escolhe uma opção</option>
+            <option value="ate_mil">Até R$1.000,00</option>
+            <option value="entre_mil_e_tres_mil">Entre R$1.000,00 e R$3.000,00</option>
+            <option value="entre_tres_mil_e_seis_mil">Entre R$3.000,00 e R$6.000,00</option>
+            <option value="acima_de_seis_mil">Acima de R$6.000,00</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Quanto vc pretende gastar ou gastou nessa brincadeira?</label>
+        <select class="form-select" name="quanto_pretende_gastar" required>
+            <option value="" disabled selected>Escolhe uma opção</option>
+            <option value="ate_duzentos">Até R$200,00</option>
+            <option value="entre_duzentos_e_seiscentos">Entre R$200,00 e R$600,00</option>
+            <option value="entre_seiscentos_e_mil_e_duzentos">Entre R$600,00 e R$1.200,00</option>
+            <option value="entre_mil_e_duzentos_e_mil_e_quinhentos">Entre R$1.200,00 e R$1.500,00</option>
+            <option value="acima_de_mil_e_quinhentos">Acima de R$1.500,00</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Veio com quem curtir o rolê?</label>
+        <select class="form-select" name="com_quem_veio" required>
+            <option value="" disabled selected>Escolhe uma opção</option>
+            <option value="sozinho">Sozinho pq sou autossuficiente</option>
+            <option value="com_familia">Com a família, né bb</option>
+            <option value="com_amigos">Com meus amigos</option>
+        </select>
+    </div>
+
     <button type="submit" class="btn btn-primary w-100">Confirmar</button>
 </form>
 <p class="text-center text-muted small mt-3">
