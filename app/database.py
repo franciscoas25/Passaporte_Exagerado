@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("DatabaseManager")
 
-PONTOS_POR_FORMULARIO=10
+PONTOS_POR_FORMULARIO=20
 
 class SaldoInsuficiente(Exception):
     pass
@@ -66,6 +66,7 @@ class DatabaseManager:
                     query,
                     {"nome": nome, "numero_cel": numero_cel, "email": email, "id_public": id_public, "aceite_marketing": aceite_marketing},
                 ).mappings().fetchone()
+                self._somar_pontos_cadastro(conn, id_public, PONTOS_POR_FORMULARIO)
             logger.info(f"Usuário {id_public} inserido com sucesso.")
             return dict(resultado)
         except SQLAlchemyError as e:
@@ -136,6 +137,12 @@ class DatabaseManager:
         transação já aberta (por isso recebe 'conn' pronto, não abre conexão nova)."""
         query = text("UPDATE users SET pontos_atuais = pontos_atuais + :pontos WHERE id = :visitante_id")
         conn.execute(query, {"visitante_id": visitante_id, "pontos": pontos})
+
+    def _somar_pontos_cadastro(self, conn, id_public: str, pontos: int):
+            """Soma pontos no saldo do usuário. Só funciona chamado de DENTRO de uma
+            transação já aberta (por isso recebe 'conn' pronto, não abre conexão nova)."""
+            query = text("UPDATE users SET pontos_atuais = pontos_atuais + :pontos WHERE id_public = :id_public")
+            conn.execute(query, {"id_public": id_public, "pontos": pontos})
 
     def registrar_entrada_juquita(self, visitante_id: int, faixa_etaria: str, ficou_sabendo_onde: str) -> str:
         """Retorna 'ok', 'duplicado' ou 'erro'."""
@@ -653,83 +660,45 @@ class DatabaseManager:
 
     def buscar_brindes_disponiveis_por_visitante(self, pontos: int, visitante_id: int) -> list[dict]:
             query = text("""
-                select 
-                    * 
-                from 
-                    brindes 
-                where 
-                    estoque > 0
-                and custo_pontos <= :pontos 
-                and tipo = 'padrao'
-                and custo_pontos = 300
-
-                union
-
-                select 
-                    * 
-                from 
-                    brindes 
-                where 
-                    estoque > 0
-                and custo_pontos <= :pontos 
-                and tipo = 'padrao'
-                and custo_pontos = 450
-
-                union
-
-                select 
-                    * 
-                from 
-                    brindes 
-                where 
-                    estoque > 0
-                and custo_pontos <= :pontos 
-                and tipo = 'padrao'
-                and custo_pontos = 600
-
-                union
-
-                select 
-                    * 
-                from 
-                    brindes 
-                where 
-                    estoque > 0
-                and custo_pontos <= :pontos 
-                and tipo = 'padrao'
-                and custo_pontos = 900
-
-                union
-
-                select 
+                SELECT
                     *
-                from
-                    brindes
-                where
-                    estoque > 0
-                and tipo = 'gratis'
-                and (SELECT
-                        EXISTS(SELECT 1 FROM interacoes_lounge_vip WHERE visitante_id = :visitante_id) AND 
-                        EXISTS(SELECT 1 FROM interacoes_entrada_juquita WHERE visitante_id = :visitante_id) AND
-                        EXISTS(SELECT 1 FROM interacoes_boas_vindas WHERE visitante_id = :visitante_id) AND
-                        EXISTS(SELECT 1 FROM interacoes_cenografia WHERE visitante_id = :visitante_id) AND
-                        EXISTS(SELECT 1 FROM interacoes_dentro_lojas WHERE visitante_id = :visitante_id) AND 
-                        EXISTS(SELECT 1 FROM interacoes_estacionamento WHERE visitante_id = :visitante_id) AND
-                        EXISTS(SELECT 1 FROM interacoes_saida_juquita WHERE visitante_id = :visitante_id)) = true
-                and not exists (
-                    select 1
-                    from resgates r,
-                        brindes b
-                    where r.brinde_id = b.id
-                    and visitante_id = :visitante_id
-                    and b.tipo = 'gratis'
-                )
-                and (
-                    SELECT pontos_atuais
-                    FROM users
-                    WHERE id = :visitante_id
-                    ) >= 80
-                order by tipo, custo_pontos
+                FROM
+                    brindes b
+                WHERE
+                    b.estoque > 0
+                    AND b.custo_pontos <= :pontos
+                    AND b.tipo = 'padrao'
+                    AND b.custo_pontos IN (200, 300, 400, 600)
+                    AND (
+                        EXISTS (
+                            SELECT 1
+                            FROM interacoes_lounge_vip
+                            WHERE visitante_id = :visitante_id
+                        )
+                        AND EXISTS (
+                            SELECT 1
+                            FROM interacoes_cenografia
+                            WHERE visitante_id = :visitante_id
+                        )
+                        AND EXISTS (
+                            SELECT 1
+                            FROM interacoes_dentro_lojas
+                            WHERE visitante_id = :visitante_id
+                        )
+                        AND EXISTS (
+                            SELECT 1
+                            FROM interacoes_saida_nps
+                            WHERE visitante_id = :visitante_id
+                        )
+                    )
+                    AND NOT EXISTS (
+                        SELECT 1
+                        FROM resgates r
+                        WHERE
+                            r.visitante_id = :visitante_id
+                            AND r.brinde_id = b.id
+                    )
+                order by b.tipo, b.custo_pontos
             """)
 
             with self.engine.connect() as conn:
