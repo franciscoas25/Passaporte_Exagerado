@@ -55,7 +55,17 @@ def submit_loja(codigo_publico: str, request: Request, id_public: str = Form(...
     if resultado == "ok":
         return templates.TemplateResponse(
             request, "resultado_loja.html",
-            {"sucesso": True, "ja_pontuou": False, "mensagem": f"Você ganhou +{loja['pontos_base']} pontos, {visitante['nome']}!"},
+            {"sucesso": True, "ja_pontuou": False, "mensagem": (
+                f"<strong>🎉 Você ganhou +{loja['pontos_base']} pontos, {visitante['nome']}!</strong>"
+                "<br><br>"
+                "🎁 <strong>Você acumulou pontos nessa compra!</strong>"
+                "<br>"
+                "Mas lembre-se: para resgatar os brindes é necessário:"
+                "<br>"
+                "✅ Responder às pesquisas de satisfação dos <strong>4 totens</strong>."
+                "<br>"
+                "⭐ Acumular no mínimo <strong>200 pontos</strong>."
+            )},
         )
     elif resultado == "duplicado":
         return templates.TemplateResponse(
